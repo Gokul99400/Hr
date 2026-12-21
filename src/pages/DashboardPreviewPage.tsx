@@ -20,7 +20,7 @@ import {
   type StatusType,
 } from '../components/ui';
 import { ROLE_CONFIGS } from '../config/roleNavigation';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import type { UserRole } from '../types/roles';
 

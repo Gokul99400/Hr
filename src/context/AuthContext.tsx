@@ -1,37 +1,11 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useState, type ReactNode } from 'react';
 import { ROLE_CONFIGS } from '../config/roleNavigation';
 import type { UserRole } from '../types/roles';
+import { AuthContext, type AuthUser } from './auth-context';
 
-/**
- * FRONTEND DEMO ONLY:
- * This mock authentication context simulates login/logout and role switching
- * for Stage 3 UI development. Do not treat this as production authentication.
- */
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  isDemo: true;
-}
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  isAuthenticated: boolean;
-  login: (params: { email: string; role: UserRole; remember?: boolean }) => void;
-  registerCandidate: (params: { name: string; email: string }) => void;
-  switchDemoRole: (role: UserRole) => void;
-  logout: () => void;
-}
+export type { AuthUser };
 
 const STORAGE_KEY = 'yogyata_demo_auth_user';
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function readStoredUser(): AuthUser | null {
   try {
@@ -120,12 +94,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside an AuthProvider');
-  }
-  return ctx;
 }

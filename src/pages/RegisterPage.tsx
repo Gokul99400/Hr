@@ -12,7 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { Badge, Button, Card, FileDropzone, Input } from '../components/ui';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 interface RegisterErrors {
   fullName?: string;

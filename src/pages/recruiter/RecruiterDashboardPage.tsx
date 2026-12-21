@@ -19,7 +19,7 @@ import {
   StatCard,
   StatusBadge,
 } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { MOCK_INTERVIEWS } from '../../data/mockInterviews';
 import { MOCK_RECRUITER_CANDIDATES } from '../../data/mockRecruiterCandidates';
 import { MOCK_RECRUITER_JOBS } from '../../data/mockRecruiterJobs';

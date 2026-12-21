@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react';
 import { Badge, Button, Card, Input } from '../components/ui';
 import { ROLE_CONFIGS } from '../config/roleNavigation';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import type { UserRole } from '../types/roles';
 import { cn } from '../utils/cn';
 

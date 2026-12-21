@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, Home, LogOut, Palette, User } from 'lucide-react';
 import { ROLE_CONFIGS } from '../../config/roleNavigation';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import type { UserRole } from '../../types/roles';
 import { cn } from '../../utils/cn';
 

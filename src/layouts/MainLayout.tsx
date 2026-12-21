@@ -7,6 +7,8 @@ interface MainLayoutProps {
   children: ReactNode;
 }
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 /**
  * Foundational YOGYATA public shell with top navigation,
  * Soft Off-White content area, and a professional footer.
@@ -86,7 +88,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         </div>
 
         <div className="mx-auto mt-8 max-w-7xl border-t border-slate-100 px-4 pt-6 text-xs text-slate-400 sm:px-6 lg:px-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} YOGYATA. Stage 3 Frontend Demo.</p>
+          <p>© {CURRENT_YEAR} YOGYATA. Stage 3 Frontend Demo.</p>
           <p>Human-in-the-Loop AI Recruitment · Sample Data Only</p>
         </div>
       </footer>

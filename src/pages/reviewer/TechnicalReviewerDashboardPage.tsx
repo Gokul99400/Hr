@@ -9,7 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Badge, Button, Card, StatCard, StatusBadge } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import {
   MOCK_REVIEWER_ASSESSMENTS,
   MOCK_REVIEWER_FEEDBACK,

@@ -11,7 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import { Badge, Button, Card, Input } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { MOCK_CANDIDATE_PROFILE } from '../../data/mockOnboarding';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import type { CandidateProfile } from '../../types/candidate';

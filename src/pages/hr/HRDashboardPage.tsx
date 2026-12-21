@@ -11,7 +11,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Badge, Button, Card, StatCard, StatusBadge } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import {
   MOCK_HR_DOCUMENTS,
   MOCK_HR_OFFERS,

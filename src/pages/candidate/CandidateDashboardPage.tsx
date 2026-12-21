@@ -17,7 +17,7 @@ import {
   StatCard,
   StatusBadge,
 } from '../../components/ui';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { MOCK_APPLICATIONS } from '../../data/mockApplications';
 import { MOCK_ASSESSMENTS } from '../../data/mockAssessments';
 import { MOCK_JOBS } from '../../data/mockJobs';
