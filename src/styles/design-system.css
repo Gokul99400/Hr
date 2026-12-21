@@ -1,0 +1,80 @@
+/* ==========================================================================
+   YOGYATA Design System (Tailwind CSS v4)
+   Colors: Deep Navy (#0F172A), Electric Violet (#7C3AED),
+           Cyan (#06B6D4), Soft Off-White (#F8FAFC)
+   ========================================================================== */
+
+@theme {
+  /* Brand Colors */
+  --color-navy-950: #090e1a;
+  --color-navy-900: #0f172a;
+  --color-navy-800: #1e293b;
+  --color-navy-700: #334155;
+
+  --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9;
+  --color-violet-500: #8b5cf6;
+  --color-violet-100: #ede9fe;
+
+  --color-cyan-500: #06b6d4;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-100: #cffafe;
+
+  --color-surface-bg: #f8fafc;
+  --color-surface-card: #ffffff;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+  --shadow-card-hover: 0 10px 25px -5px rgb(15 23 42 / 0.08),
+    0 4px 10px -6px rgb(124 58 237 / 0.12);
+  --shadow-glow-violet: 0 0 24px -4px rgb(124 58 237 / 0.35);
+}
+
+/* Base defaults */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-bg);
+    color: var(--color-navy-900);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+}
+
+/* Reusable YOGYATA Design System Utilities */
+@layer components {
+  /* Selective glassmorphism for AI & futuristic highlights */
+  .yogyata-glass {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(34, 211, 238, 0.22);
+  }
+
+  .yogyata-glass-light {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+  }
+
+  /* Subtle futuristic sidebar & surface helpers */
+  .yogyata-sidebar {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-right: 1px solid #1e293b;
+  }
+
+  .yogyata-page-bg {
+    background-color: #f8fafc;
+  }
+}
