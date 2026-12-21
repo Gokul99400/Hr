@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { ApiStatusBadge } from '../components/common/ApiStatusBadge';
 import { Navbar } from '../components/layout/Navbar';
 
 interface MainLayoutProps {
@@ -97,9 +98,12 @@ export function MainLayout({ children }: MainLayoutProps) {
               © {CURRENT_YEAR} YOGYATA. All rights reserved.
             </p>
 
-            <p>
-              Human-in-the-Loop AI Recruitment · Sample Data Only
-            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <ApiStatusBadge />
+              <p>
+                Human-in-the-Loop AI Recruitment · Sample Data Only
+              </p>
+            </div>
           </div>
         </div>
       </footer>
