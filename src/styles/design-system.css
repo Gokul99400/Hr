@@ -1,0 +1,130 @@
+
+/* ==========================================================
+   YOGYATA — Official Brand Design System
+   Recruitment & Employee Management Platform
+   Tailwind CSS v4
+   ========================================================== */
+
+@theme {
+  /* Official Brand Palette */
+  --color-midnight: #202033;
+  --color-ivory: #F7F4EF;
+  --color-coral: #F16B55;
+  --color-pure-white: #FFFFFF;
+  --color-graphite: #777785;
+
+  /* Midnight compatibility tokens */
+  --color-navy-950: #171725;
+  --color-navy-900: #202033;
+  --color-navy-800: #303044;
+  --color-navy-700: #48485A;
+
+  /* Legacy violet tokens mapped to Coral */
+  --color-violet-700: #D95845;
+  --color-violet-600: #F16B55;
+  --color-violet-500: #F48673;
+  --color-violet-100: #FDEAE6;
+
+  /* Legacy cyan tokens mapped to Coral */
+  --color-cyan-500: #F16B55;
+  --color-cyan-400: #F48673;
+  --color-cyan-100: #FDEAE6;
+
+  /* Surface colours */
+  --color-surface-bg: #F7F4EF;
+  --color-surface-card: #FFFFFF;
+
+  /* Typography */
+  --font-sans: Inter, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-mono: "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  /* Shadows */
+  --shadow-card:
+    0 2px 8px rgb(32 32 51 / 0.05),
+    0 1px 2px rgb(32 32 51 / 0.03);
+
+  --shadow-card-hover:
+    0 12px 28px rgb(32 32 51 / 0.09),
+    0 4px 10px rgb(32 32 51 / 0.04);
+
+  --shadow-coral:
+    0 6px 20px rgb(241 107 85 / 0.22);
+}
+
+/* Base styles */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-bg);
+    color: var(--color-midnight);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-surface-bg);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #FDEAE6;
+    color: #202033;
+  }
+}
+
+/* Reusable YOGYATA components */
+@layer components {
+  .yogyata-glass {
+    background: rgb(32 32 51 / 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .yogyata-glass-light {
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgb(32 32 51 / 0.08);
+  }
+
+  .yogyata-sidebar {
+    background-color: #202033;
+    color: #FFFFFF;
+    border-right: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .yogyata-page-bg {
+    background-color: #F7F4EF;
+  }
+
+  .yogyata-primary-button {
+    background-color: #F16B55;
+    color: #FFFFFF;
+    transition: background-color 150ms ease;
+  }
+
+  .yogyata-primary-button:hover {
+    background-color: #D95845;
+  }
+}
