@@ -7,7 +7,7 @@ import { Button } from '../ui';
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Find Jobs', to: '/jobs' },
+  { label: 'Openings', to: '/jobs' },
   { label: 'About', to: '/#about' },
 ];
 

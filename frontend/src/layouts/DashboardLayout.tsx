@@ -6,6 +6,7 @@ import type { UserRole } from '../types/roles';
 
 interface DashboardLayoutProps {
   title: string;
+  topbarTitle?: string;
   description?: string;
   breadcrumbs: BreadcrumbItem[];
   activeRole: UserRole;
@@ -22,6 +23,7 @@ interface DashboardLayoutProps {
  */
 export function DashboardLayout({
   title,
+  topbarTitle,
   description,
   breadcrumbs,
   activeRole,
@@ -46,7 +48,7 @@ export function DashboardLayout({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopbar
-          title={title}
+          title={topbarTitle ?? title}
           breadcrumbs={breadcrumbs}
           activeRole={activeRole}
           onSelectRole={onSelectRole}

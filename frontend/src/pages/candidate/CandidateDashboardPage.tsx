@@ -45,6 +45,7 @@ export function CandidateDashboardPage() {
   return (
     <DashboardLayout
       title={`Welcome back, ${candidateName}`}
+      topbarTitle="Overview"
       description="Track your applications, complete assessments, and manage your onboarding in one place. (Sample Demo Data)"
       breadcrumbs={[
         { label: 'Candidate Portal', to: '/candidate/dashboard' },
@@ -55,7 +56,7 @@ export function CandidateDashboardPage() {
         <>
           <Link to="/jobs">
             <Button variant="outline" size="sm" leftIcon={<Briefcase className="h-4 w-4" />}>
-              Find Jobs
+              Openings
             </Button>
           </Link>
           <Link to="/candidate/assessments">
@@ -91,15 +92,12 @@ export function CandidateDashboardPage() {
             </div>
           </div>
 
-          <Link to="/candidate/profile" className="shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-slate-500 bg-navy-800 text-white hover:bg-navy-700"
-              leftIcon={<User className="h-4 w-4" />}
-            >
-              View / Edit Profile
-            </Button>
+          <Link
+            to="/candidate/profile"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-coral px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#D95845] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 focus-visible:ring-offset-midnight"
+          >
+            <User className="h-4 w-4" aria-hidden="true" />
+            <span>Complete Profile</span>
           </Link>
         </div>
       </Card>
@@ -197,22 +195,6 @@ export function CandidateDashboardPage() {
           <Card className="space-y-3">
             <h2 className="text-base font-semibold text-navy-900">Quick Actions</h2>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-              <Link
-                to="/candidate/resume-analysis"
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-surface-bg p-3 text-left transition-colors hover:border-violet-300 hover:bg-violet-50/40"
-              >
-                <div className="flex items-center gap-3">
-                  <Sparkles className="h-4 w-4 text-violet-600 shrink-0" />
-                  <div>
-                    <p className="text-sm font-semibold text-navy-900">
-                      View AI Resume Analysis
-                    </p>
-                    <p className="text-xs text-slate-500">Sample skill match insights</p>
-                  </div>
-                </div>
-                <ArrowRight className="h-4 w-4 text-slate-400" />
-              </Link>
-
               <Link
                 to="/candidate/offers"
                 className="flex items-center justify-between rounded-xl border border-slate-200 bg-surface-bg p-3 text-left transition-colors hover:border-cyan-300 hover:bg-cyan-50/40"

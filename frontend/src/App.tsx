@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { JobsProvider } from './context/JobsContext';
 import { AppRoutes } from './routes/AppRoutes';
 
 function ScrollToTop() {
@@ -23,8 +24,10 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ScrollToTop />
-        <AppRoutes />
+        <JobsProvider>
+          <ScrollToTop />
+          <AppRoutes />
+        </JobsProvider>
       </AuthProvider>
     </BrowserRouter>
   );

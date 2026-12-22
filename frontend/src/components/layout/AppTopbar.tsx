@@ -1,5 +1,6 @@
 import { Menu, Search } from 'lucide-react';
 import { ROLE_CONFIGS } from '../../config/roleNavigation';
+import { useAuth } from '../../context/useAuth';
 import type { UserRole } from '../../types/roles';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 import { NotificationDropdown } from './NotificationDropdown';
@@ -27,7 +28,11 @@ export function AppTopbar({
   searchQuery = '',
   onSearchChange,
 }: AppTopbarProps) {
+  const { user } = useAuth();
   const roleConfig = ROLE_CONFIGS[activeRole];
+  const isMatchingRole = Boolean(user && user.role === activeRole);
+  const displayName = isMatchingRole && user ? user.name : roleConfig.sampleUserName;
+  const displayEmail = isMatchingRole && user ? user.email : roleConfig.sampleEmail;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
@@ -73,9 +78,9 @@ export function AppTopbar({
           <NotificationDropdown />
 
           <ProfileDropdown
-            userName={roleConfig.sampleUserName}
+            userName={displayName}
             roleLabel={roleConfig.shortLabel}
-            email={roleConfig.sampleEmail}
+            email={displayEmail}
             activeRole={activeRole}
             onSelectRole={onSelectRole}
           />

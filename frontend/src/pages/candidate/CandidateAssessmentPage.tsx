@@ -50,16 +50,11 @@ export function CandidateAssessmentPage() {
 
   const handleSubmitAssessment = () => {
     if (!activeAssessment) return;
-    const total = activeAssessment.questions.length || 1;
-    const correct = activeAssessment.questions.filter(
-      (q) => answers[q.id] === q.correctIndex
-    ).length;
-    const scorePercent = Math.round((correct / total) * 100);
 
     setAssessments((prev) =>
       prev.map((a) =>
         a.id === activeAssessment.id
-          ? { ...a, status: 'completed', score: scorePercent }
+          ? { ...a, status: 'completed' }
           : a
       )
     );
@@ -71,7 +66,7 @@ export function CandidateAssessmentPage() {
   return (
     <DashboardLayout
       title="Assessments"
-      description="Complete assigned evaluations and view your sample results. (Mock Questions Only)"
+      description="Complete assigned evaluations and track your submission status. (Mock Questions Only)"
       breadcrumbs={[
         { label: 'Candidate Portal', to: '/candidate/dashboard' },
         { label: 'Assessments' },
@@ -227,7 +222,7 @@ export function CandidateAssessmentPage() {
         </Card>
       ) : (
         <>
-          {/* Sample Results Banner */}
+          {/* Submission Confirmation Banner */}
           {resultAssessment && (
             <Card className="border-emerald-200 bg-emerald-50/70">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -235,13 +230,10 @@ export function CandidateAssessmentPage() {
                   <CheckCircle2 className="h-8 w-8 text-emerald-600 shrink-0" />
                   <div>
                     <p className="text-sm font-bold text-navy-900">
-                      {resultAssessment.title} — Sample Score:{' '}
-                      <span className="font-mono text-emerald-700">
-                        {resultAssessment.score}%
-                      </span>
+                      {resultAssessment.title} — Submitted
                     </p>
                     <p className="text-xs text-slate-600">
-                      Automated sample evaluation complete. Final review is conducted by a human Technical Reviewer.
+                      Your submission has been received and is awaiting review by a human Technical Reviewer.
                     </p>
                   </div>
                 </div>
@@ -292,15 +284,15 @@ export function CandidateAssessmentPage() {
                 <div className="flex items-center justify-between border-t border-slate-100 pt-4">
                   {assessment.status === 'completed' ? (
                     <>
-                      <span className="font-mono text-sm font-bold text-emerald-700">
-                        Score: {assessment.score}%
+                      <span className="text-xs font-semibold text-emerald-700">
+                        Submitted
                       </span>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setResultAssessmentId(assessment.id)}
                       >
-                        View Results
+                        View Status
                       </Button>
                     </>
                   ) : (
@@ -327,7 +319,7 @@ export function CandidateAssessmentPage() {
       <ConfirmModal
         isOpen={confirmSubmitOpen}
         title="Submit Sample Assessment?"
-        description="Once submitted, your answers will be scored locally for this frontend demonstration."
+        description="Once submitted, your answers will be recorded for review by a human Technical Reviewer."
         confirmLabel="Yes, Submit Assessment"
         onConfirm={handleSubmitAssessment}
         onCancel={() => setConfirmSubmitOpen(false)}

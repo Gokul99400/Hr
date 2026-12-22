@@ -57,7 +57,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </li>
               <li>
                 <Link to="/jobs" className="transition-colors hover:text-coral">
-                  Find Jobs
+                  Openings
                 </Link>
               </li>
               <li>
