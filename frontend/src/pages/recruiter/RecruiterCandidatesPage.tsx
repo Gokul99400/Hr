@@ -8,7 +8,7 @@ import {
   EmptyState,
   StatusBadge,
 } from '../../components/ui';
-import { MOCK_RECRUITER_CANDIDATES } from '../../data/mockRecruiterCandidates';
+import { useRecruiter } from '../../context/RecruiterContext';
 import { MOCK_RECRUITER_JOBS } from '../../data/mockRecruiterJobs';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 
@@ -16,6 +16,7 @@ import { DashboardLayout } from '../../layouts/DashboardLayout';
  * Recruiter Candidate Pipeline List with search, filters, and AI score sorting (Stage 5).
  */
 export function RecruiterCandidatesPage() {
+  const { candidates } = useRecruiter();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [jobFilter, setJobFilter] = useState(searchParams.get('job') || 'All');
@@ -24,7 +25,7 @@ export function RecruiterCandidatesPage() {
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   const filteredCandidates = useMemo(() => {
-    const filtered = MOCK_RECRUITER_CANDIDATES.filter((cand) => {
+    const filtered = candidates.filter((cand) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||

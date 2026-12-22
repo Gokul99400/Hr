@@ -20,16 +20,21 @@ import {
   StatusBadge,
 } from '../../components/ui';
 import { useAuth } from '../../context/useAuth';
-import { MOCK_INTERVIEWS } from '../../data/mockInterviews';
+
 import { MOCK_RECRUITER_CANDIDATES } from '../../data/mockRecruiterCandidates';
 import { MOCK_RECRUITER_JOBS } from '../../data/mockRecruiterJobs';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
+
+import { useRecruiter } from '../../context/RecruiterContext';
+
+import { isInterviewUpcoming } from '../../utils/interviewDate';
 
 /**
  * Recruiter & AI Intelligence Dashboard Overview (Stage 5).
  */
 export function RecruiterDashboardPage() {
   const { user } = useAuth();
+  const { interviews } = useRecruiter();
   const recruiterName = user?.name || 'Priya Nair';
 
   const activeJobs = MOCK_RECRUITER_JOBS.filter((j) => j.status === 'Active').length;
@@ -45,9 +50,7 @@ export function RecruiterDashboardPage() {
     (c) => c.status === 'pending' || c.status === 'in_review'
   ).length;
 
-  const upcomingInterviews = MOCK_INTERVIEWS.filter(
-    (i) => i.status === 'Upcoming'
-  );
+  const upcomingInterviews = interviews.filter(isInterviewUpcoming);
 
   const recentActivity = [
     'AI Resume Screening completed for Ananya Deshmukh (94% Sample Match)',

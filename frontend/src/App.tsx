@@ -5,6 +5,8 @@ import { AuthProvider } from './context/AuthContext';
 import { JobsProvider } from './context/JobsContext';
 import { AppRoutes } from './routes/AppRoutes';
 
+import { RecruiterProvider } from './context/RecruiterContext';
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -25,8 +27,10 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <JobsProvider>
-          <ScrollToTop />
-          <AppRoutes />
+          <RecruiterProvider>
+            <ScrollToTop />
+            <AppRoutes />
+          </RecruiterProvider>
         </JobsProvider>
       </AuthProvider>
     </BrowserRouter>

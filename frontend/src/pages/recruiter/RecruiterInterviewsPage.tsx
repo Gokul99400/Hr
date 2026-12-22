@@ -1,3 +1,4 @@
+import { isInterviewUpcoming } from '../../utils/interviewDate';
 import { useState, type FormEvent } from 'react';
 import { CalendarClock, Edit3, Plus, Trash2, X } from 'lucide-react';
 import {
@@ -8,15 +9,16 @@ import {
   Input,
   StatusBadge,
 } from '../../components/ui';
-import { MOCK_INTERVIEWS } from '../../data/mockInterviews';
+
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 import type { InterviewRecord, InterviewType } from '../../types/recruiter';
+import { useRecruiter } from '../../context/RecruiterContext';
 
 /**
  * Recruiter Interview Management Page with Schedule, Edit, and Cancel flows (Stage 5).
  */
 export function RecruiterInterviewsPage() {
-  const [interviews, setInterviews] = useState<InterviewRecord[]>(MOCK_INTERVIEWS);
+  const { interviews, setInterviews } = useRecruiter();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
@@ -28,8 +30,9 @@ export function RecruiterInterviewsPage() {
   const [type, setType] = useState<InterviewType>('Technical');
   const [notes, setNotes] = useState('');
 
-  const upcoming = interviews.filter((i) => i.status === 'Upcoming');
-  const completed = interviews.filter((i) => i.status !== 'Upcoming');
+  const upcoming = interviews.filter(isInterviewUpcoming);
+  const completed = interviews.filter((i) => !isInterviewUpcoming(i));
+
 
   const openScheduleModal = () => {
     setEditingId(null);

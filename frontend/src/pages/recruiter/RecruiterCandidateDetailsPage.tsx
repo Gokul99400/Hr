@@ -19,15 +19,16 @@ import {
   EmptyState,
   StatusBadge,
 } from '../../components/ui';
-import { MOCK_RECRUITER_CANDIDATES } from '../../data/mockRecruiterCandidates';
+import { useRecruiter } from '../../context/RecruiterContext';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
 
 /**
  * Detailed Recruiter Candidate Profile & Resume Preview Page (Stage 5).
  */
 export function RecruiterCandidateDetailsPage() {
+  const { candidates, setCandidates } = useRecruiter();
   const { id } = useParams<{ id: string }>();
-  const candidate = MOCK_RECRUITER_CANDIDATES.find((c) => c.id === id);
+  const candidate = candidates.find((c) => c.id === id);
 
   const [notes, setNotes] = useState(candidate?.recruiterNotes || '');
   const [notesSaved, setNotesSaved] = useState(false);
@@ -162,12 +163,25 @@ export function RecruiterCandidateDetailsPage() {
                 </span>
               )}
               <Button
-                size="sm"
-                variant="primary"
-                onClick={() => setNotesSaved(true)}
-              >
-                Save Note
-              </Button>
+  size="sm"
+  variant="primary"
+  className="active:scale-95"
+  onClick={() => {
+    if (!candidate) return;
+
+    setCandidates((prev) =>
+      prev.map((c) =>
+        c.id === candidate.id
+          ? { ...c, recruiterNotes: notes }
+          : c
+      )
+    );
+
+    setNotesSaved(true);
+  }}
+>
+  Save Note
+</Button>
             </div>
           </Card>
         </div>
