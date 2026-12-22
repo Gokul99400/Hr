@@ -172,11 +172,6 @@ export function CandidateApplicationsPage() {
             </div>
 
             <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
-              <Link to="/candidate/resume-analysis">
-                <Button variant="outline" size="sm">
-                  View AI Resume Analysis
-                </Button>
-              </Link>
               <Link to="/candidate/assessments">
                 <Button variant="primary" size="sm">
                   Go to Assessments

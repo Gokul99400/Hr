@@ -32,9 +32,8 @@ export const ROLE_CONFIGS: Record<UserRole, RoleConfig> = {
     sampleEmail: 'aarav.sharma@example.com',
     navItems: [
       { id: 'overview', label: 'Overview', to: '/candidate/dashboard', icon: LayoutDashboard },
-      { id: 'jobs', label: 'Find Jobs', to: '/jobs', icon: Briefcase },
+      { id: 'jobs', label: 'Openings', to: '/jobs', icon: Briefcase },
       { id: 'applications', label: 'My Applications', to: '/candidate/applications', icon: FileText, badge: '3' },
-      { id: 'resume-analysis', label: 'Resume Analysis', to: '/candidate/resume-analysis', icon: Sparkles },
       { id: 'assessments', label: 'Assessments', to: '/candidate/assessments', icon: ClipboardCheck, badge: '1' },
       { id: 'offers', label: 'Offers', to: '/candidate/offers', icon: Gift, badge: '1' },
       { id: 'onboarding', label: 'Onboarding', to: '/candidate/onboarding', icon: CheckSquare },

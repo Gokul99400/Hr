@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { MainLayout } from '../layouts/MainLayout';
 import { CandidateApplicationsPage } from '../pages/candidate/CandidateApplicationsPage';
@@ -7,7 +7,6 @@ import { CandidateDashboardPage } from '../pages/candidate/CandidateDashboardPag
 import { CandidateOfferPage } from '../pages/candidate/CandidateOfferPage';
 import { CandidateOnboardingPage } from '../pages/candidate/CandidateOnboardingPage';
 import { CandidateProfilePage } from '../pages/candidate/CandidateProfilePage';
-import { ResumeAnalysisPage } from '../pages/candidate/ResumeAnalysisPage';
 import { AIResumeScreeningPage } from '../pages/recruiter/AIResumeScreeningPage';
 import { CreateJobPage } from '../pages/recruiter/CreateJobPage';
 import { RecruiterAnalyticsPage } from '../pages/recruiter/RecruiterAnalyticsPage';
@@ -35,7 +34,9 @@ import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { UiPreviewPage } from '../pages/UiPreviewPage';
-import { AdminDashboardPlaceholder } from '../pages/placeholders/AdminDashboardPlaceholder';
+import { AdminCandidatesPage } from '../pages/admin/AdminCandidatesPage';
+import { AdminOverviewPage } from '../pages/admin/AdminOverviewPage';
+import { JobManagementPage } from '../pages/admin/JobManagementPage';
 import { CandidateProfilePage as ApplicantCandidateProfilePage } from '../pages/applicant/CandidateProfilePage';
 
 /**
@@ -104,11 +105,28 @@ export function AppRoutes() {
           </MainLayout>
         }
       />
+      {/* HR Admin Portal Routes */}
       <Route
         path="/admin/dashboard"
         element={
           <MainLayout>
-            <AdminDashboardPlaceholder />
+            <AdminOverviewPage />
+          </MainLayout>
+        }
+      />
+      <Route
+        path="/admin/jobs"
+        element={
+          <MainLayout>
+            <JobManagementPage />
+          </MainLayout>
+        }
+      />
+      <Route
+        path="/admin/candidates"
+        element={
+          <MainLayout>
+            <AdminCandidatesPage />
           </MainLayout>
         }
       />
@@ -132,11 +150,7 @@ export function AppRoutes() {
       />
       <Route
         path="/candidate/resume-analysis"
-        element={
-          <ProtectedRoute allowedRoles={['candidate']}>
-            <ResumeAnalysisPage />
-          </ProtectedRoute>
-        }
+        element={<Navigate to="/candidate/dashboard" replace />}
       />
       <Route
         path="/candidate/assessments"
