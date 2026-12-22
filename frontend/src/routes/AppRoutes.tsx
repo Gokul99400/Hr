@@ -36,7 +36,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { UiPreviewPage } from '../pages/UiPreviewPage';
 import { AdminDashboardPlaceholder } from '../pages/placeholders/AdminDashboardPlaceholder';
-import { ApplicantDashboardPlaceholder } from '../pages/placeholders/ApplicantDashboardPlaceholder';
+import { CandidateProfilePage as ApplicantCandidateProfilePage } from '../pages/applicant/CandidateProfilePage';
 
 /**
  * Central React Router configuration for Stage 4.
@@ -95,12 +95,12 @@ export function AppRoutes() {
         }
       />
 
-      {/* Stage 1 Placeholder Portal Routes */}
+      {/* Stage 1 Applicant Profile & Admin Placeholder Routes */}
       <Route
         path="/applicant/dashboard"
         element={
           <MainLayout>
-            <ApplicantDashboardPlaceholder />
+            <ApplicantCandidateProfilePage />
           </MainLayout>
         }
       />
