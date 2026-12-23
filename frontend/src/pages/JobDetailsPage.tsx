@@ -1,35 +1,185 @@
-import { useState, type FormEvent } from 'react';
+import {
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Briefcase,
   Building2,
+  CalendarDays,
+  Check,
   CheckCircle2,
-  Clock,
+  Clock3,
+  FileText,
+  GraduationCap,
+  LoaderCircle,
   MapPin,
+  Sparkles,
+  UploadCloud,
+  X,
 } from 'lucide-react';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  FileDropzone,
-  Input,
-} from '../components/ui';
+import { EmptyState, Input } from '../components/ui';
 import { MOCK_JOBS } from '../data/mockJobs';
+import {
+  parseResumeMock,
+  type CandidateProfileForm,
+  type CandidateProfileTextField,
+} from '../services/candidate';
 
-/**
- * Public Job Details page with full role requirements and an interactive
- * sample application + resume upload section.
- */
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_EXTENSIONS = ['.pdf', '.docx'];
+const ACCEPTED_MIME_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
+
+type ApplicationFieldKey = Extract<
+  CandidateProfileTextField,
+  | 'firstName'
+  | 'lastName'
+  | 'email'
+  | 'phone'
+  | 'linkedinUrl'
+  | 'currentLocation'
+>;
+
+type ApplicationForm = Pick<
+  CandidateProfileForm,
+  ApplicationFieldKey | 'privacyAccepted'
+>;
+
+interface ApplicationField {
+  key: ApplicationFieldKey;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'url';
+  placeholder: string;
+  autoComplete: string;
+  required?: boolean;
+  fullWidth?: boolean;
+}
+
+const INITIAL_FORM: ApplicationForm = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  linkedinUrl: '',
+  currentLocation: '',
+  privacyAccepted: false,
+};
+
+const APPLICATION_FIELDS: ApplicationField[] = [
+  {
+    key: 'firstName',
+    label: 'First Name',
+    type: 'text',
+    placeholder: 'e.g., Aarav',
+    autoComplete: 'given-name',
+    required: true,
+  },
+  {
+    key: 'lastName',
+    label: 'Last Name',
+    type: 'text',
+    placeholder: 'e.g., Sharma',
+    autoComplete: 'family-name',
+    required: true,
+  },
+  {
+    key: 'email',
+    label: 'Email Address',
+    type: 'email',
+    placeholder: 'you@example.com',
+    autoComplete: 'email',
+    required: true,
+  },
+  {
+    key: 'phone',
+    label: 'Phone Number',
+    type: 'tel',
+    placeholder: '+91 98765 43210',
+    autoComplete: 'tel',
+  },
+  {
+    key: 'linkedinUrl',
+    label: 'LinkedIn URL',
+    type: 'url',
+    placeholder: 'https://www.linkedin.com/in/your-profile',
+    autoComplete: 'url',
+    fullWidth: true,
+  },
+  {
+    key: 'currentLocation',
+    label: 'Current Location',
+    type: 'text',
+    placeholder: 'City, Country',
+    autoComplete: 'address-level2',
+    fullWidth: true,
+  },
+];
+
+type AutoFilledFields = Partial<Record<ApplicationFieldKey, boolean>>;
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function validateResumeFile(file: File): string | null {
+  const lowerName = file.name.toLowerCase();
+  const hasValidExtension = ACCEPTED_EXTENSIONS.some((extension) =>
+    lowerName.endsWith(extension)
+  );
+  const hasValidMime =
+    file.type === '' || ACCEPTED_MIME_TYPES.includes(file.type);
+
+  if (!hasValidExtension || !hasValidMime) {
+    return 'Please choose a PDF or DOCX file.';
+  }
+
+  if (file.size > MAX_RESUME_SIZE_BYTES) {
+    return `This file is ${formatFileSize(file.size)}. The maximum size is 5 MB.`;
+  }
+
+  return null;
+}
+
+function groupSkills(skills: string[]) {
+  const groups = [
+    { label: 'Core', skills: [] as string[] },
+    { label: 'Architecture', skills: [] as string[] },
+    { label: 'Tools', skills: [] as string[] },
+  ];
+
+  for (const skill of skills) {
+    if (/\b(apis?|architecture|microservices?|system design|database|scalability)\b/i.test(skill)) {
+      groups[1].skills.push(skill);
+    } else if (/\b(tailwind|router|docker|figma|git|pydantic|scikit|prototyp|metrics)\b/i.test(skill)) {
+      groups[2].skills.push(skill);
+    } else {
+      groups[0].skills.push(skill);
+    }
+  }
+
+  return groups.filter((group) => group.skills.length > 0);
+}
+
 export function JobDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const job = MOCK_JOBS.find((item) => item.id === id);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [form, setForm] = useState<ApplicationForm>(INITIAL_FORM);
+  const [autoFilled, setAutoFilled] = useState<AutoFilledFields>({});
   const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [resumeError, setResumeError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isParsing, setIsParsing] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   if (!job) {
@@ -37,8 +187,8 @@ export function JobDetailsPage() {
       <div className="mx-auto max-w-2xl px-4 py-16">
         <EmptyState
           title="Job Posting Not Found"
-          description="This sample job listing may have been removed or the URL is incorrect."
-          actionLabel="Back to Job Board"
+          description="This job posting may have been removed or the URL is incorrect."
+          actionLabel="Back to Openings"
           onAction={() => {
             window.location.href = '/jobs';
           }}
@@ -47,213 +197,449 @@ export function JobDetailsPage() {
     );
   }
 
-  const handleQuickApply = (e: FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
+  const processResumeFile = async (file: File | undefined) => {
+    if (!file || isParsing) return;
 
-    if (!fullName.trim() || !email.trim()) {
-      setFormError('Please enter your full name and email address.');
-      return;
-    }
-    if (!resumeFile) {
-      setFormError('Please attach your resume (PDF or DOCX) before applying.');
+    const validationError = validateResumeFile(file);
+    if (validationError) {
+      setResumeError(validationError);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
+    setResumeError(null);
+    setResumeFile(file);
+    setSubmitted(false);
+    setIsParsing(true);
+
+    try {
+      const response = await parseResumeMock(file);
+      const parsedValues: Partial<Record<ApplicationFieldKey, string>> = {};
+      const nextAutoFilled: AutoFilledFields = {};
+
+      for (const { key } of APPLICATION_FIELDS) {
+        const value = response.extractedFields[key];
+        if (typeof value === 'string' && value.trim()) {
+          parsedValues[key] = value.trim();
+          nextAutoFilled[key] = true;
+        }
+      }
+
+      setForm((previous) => ({ ...previous, ...parsedValues }));
+      setAutoFilled(nextAutoFilled);
+    } catch {
+      setResumeError(
+        'We could not read this resume. Please try another file or enter your details manually.'
+      );
+    } finally {
+      setIsParsing(false);
+    }
+  };
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    void processResumeFile(event.target.files?.[0]);
+    event.target.value = '';
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    void processResumeFile(event.dataTransfer.files?.[0]);
+  };
+
+  const handleRemoveResume = () => {
+    if (isParsing) return;
+    setResumeFile(null);
+    setResumeError(null);
+    setAutoFilled({});
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleFieldChange = (key: ApplicationFieldKey, value: string) => {
+    setForm((previous) => ({ ...previous, [key]: value }));
+    setAutoFilled((previous) => {
+      const { [key]: _clearedField, ...remainingFields } = previous;
+      return remainingFields;
+    });
+    setSubmitted(false);
+  };
+
+  const canSubmit =
+    Boolean(form.firstName.trim()) &&
+    Boolean(form.lastName.trim()) &&
+    Boolean(form.email.trim()) &&
+    form.privacyAccepted &&
+    !isParsing;
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSubmit) return;
     setSubmitted(true);
   };
 
+  const skills = groupSkills(job.requiredSkills);
+  const education =
+    job.qualifications[0] ?? 'Relevant degree or equivalent practical experience.';
+  const coreStrengths =
+    job.qualifications.slice(1).join(' ') ||
+    `Strong capability in ${job.requiredSkills.slice(0, 3).join(', ')}.`;
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <Link
-        to="/jobs"
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-violet-600 transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Job Board
-      </Link>
+    <div className="mx-auto max-w-7xl space-y-7 px-4 py-8 sm:px-6 lg:px-8">
+      <header className="space-y-4">
+        <Link
+          to="/jobs"
+          className="inline-flex items-center gap-2 text-sm font-medium text-graphite transition-colors hover:text-coral"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to Openings
+        </Link>
 
-      {/* Job Header Banner */}
-      <Card className="bg-navy-900 text-white border-navy-800">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="cyan">{job.category}</Badge>
-              <Badge variant="violet">{job.employmentType}</Badge>
-              <span className="text-xs text-slate-300">Posted {job.postedAt}</span>
-            </div>
+        <nav aria-label="Breadcrumb" className="text-sm text-graphite">
+          <Link to="/jobs" className="transition-colors hover:text-coral">
+            Openings
+          </Link>
+          <span className="mx-2 text-[#B8B5B0]" aria-hidden="true">
+            /
+          </span>
+          <span className="font-medium text-midnight">{job.title}</span>
+        </nav>
 
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {job.title}
-            </h1>
+        <div className="space-y-4 border-b border-[#EAE6E0] pb-6">
+          <h1 className="max-w-4xl text-3xl font-bold tracking-tight text-midnight sm:text-4xl lg:text-[2.65rem]">
+            {job.title}
+          </h1>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-300">
-              <span className="flex items-center gap-1.5">
-                <Building2 className="h-4 w-4 text-cyan-400" />
-                {job.company}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-cyan-400" />
-                {job.location}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Briefcase className="h-4 w-4 text-cyan-400" />
-                {job.experienceLevel}
-              </span>
-              <span className="flex items-center gap-1.5 font-mono text-cyan-300">
-                <Clock className="h-4 w-4" />
-                {job.salaryRange}
-              </span>
-            </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-graphite">
+            <span className="inline-flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-coral" aria-hidden="true" />
+              <span className="font-medium text-midnight">{job.company}</span>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-coral" aria-hidden="true" />
+              {job.category}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-coral" aria-hidden="true" />
+              {job.location}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Clock3 className="h-4 w-4 text-coral" aria-hidden="true" />
+              {job.employmentType}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-coral" aria-hidden="true" />
+              Posted {job.postedAt}
+            </span>
           </div>
-
-          <a href="#apply" className="shrink-0">
-            <Button size="lg" variant="primary">
-              Apply Now
-            </Button>
-          </a>
         </div>
-      </Card>
+      </header>
 
-      {/* Main Content + Apply Sidebar */}
-      <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left: Full Details */}
-        <div className="space-y-6 lg:col-span-7">
-          <Card className="space-y-4">
-            <h2 className="text-lg font-bold text-navy-900">Job Description</h2>
-            <p className="text-sm leading-relaxed text-slate-600">{job.description}</p>
-          </Card>
+      <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="space-y-5 lg:col-span-8">
+          <section className="space-y-4 rounded-2xl border border-[#EAE6E0] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h2 className="flex items-center gap-3 text-lg font-semibold text-midnight">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDEAE6] text-coral">
+                <FileText className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              Job Description
+            </h2>
+            <p className="text-sm leading-7 text-graphite">{job.description}</p>
+          </section>
 
-          <Card className="space-y-4">
-            <h2 className="text-lg font-bold text-navy-900">Key Responsibilities</h2>
-            <ul className="space-y-2.5 text-sm text-slate-600">
-              {job.responsibilities.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
-                  <span>{item}</span>
+          <section className="space-y-4 rounded-2xl border border-[#EAE6E0] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h2 className="flex items-center gap-3 text-lg font-semibold text-midnight">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDEAE6] text-coral">
+                <CheckCircle2 className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              Key Responsibilities
+            </h2>
+            <ul className="space-y-3 text-sm leading-6 text-graphite">
+              {job.responsibilities.map((responsibility) => (
+                <li key={responsibility} className="flex items-start gap-3">
+                  <Check
+                    className="mt-1 h-4 w-4 shrink-0 text-coral"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                  <span>{responsibility}</span>
                 </li>
               ))}
             </ul>
-          </Card>
+          </section>
 
-          <Card className="space-y-4">
-            <h2 className="text-lg font-bold text-navy-900">Required Skills</h2>
-            <div className="flex flex-wrap gap-2">
-              {job.requiredSkills.map((skill) => (
-                <Badge key={skill} variant="violet">
-                  {skill}
-                </Badge>
+          <section className="space-y-5 rounded-2xl border border-[#EAE6E0] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h2 className="flex items-center gap-3 text-lg font-semibold text-midnight">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDEAE6] text-coral">
+                <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              Required Skills
+            </h2>
+            <div className="space-y-4">
+              {skills.map((group) => (
+                <div
+                  key={group.label}
+                  className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:items-start"
+                >
+                  <h3 className="pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-graphite">
+                    {group.label}
+                  </h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {group.skills.map((skill) => (
+                      <li
+                        key={skill}
+                        className="rounded-full border border-[#EAE6E0] bg-ivory px-3 py-1.5 text-xs font-medium text-midnight"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
-          </Card>
+          </section>
 
-          <Card className="space-y-4">
-            <h2 className="text-lg font-bold text-navy-900">
+          <section className="space-y-5 rounded-2xl border border-[#EAE6E0] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <h2 className="flex items-center gap-3 text-lg font-semibold text-midnight">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDEAE6] text-coral">
+                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              </span>
               Qualifications &amp; Experience
             </h2>
-            <p className="rounded-xl bg-surface-bg px-4 py-3 text-sm font-medium text-navy-900 border border-slate-200">
-              {job.experienceRequirement}
-            </p>
-            <ul className="space-y-2 text-sm text-slate-600">
-              {job.qualifications.map((qual) => (
-                <li key={qual} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600" />
-                  <span>{qual}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-[#EAE6E0] bg-ivory/60 p-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-graphite">
+                  Education
+                </h3>
+                <p className="text-sm leading-6 text-midnight">{education}</p>
+              </div>
+              <div className="rounded-xl border border-[#EAE6E0] bg-ivory/60 p-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-graphite">
+                  Experience
+                </h3>
+                <p className="text-sm leading-6 text-midnight">
+                  {job.experienceRequirement}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#EAE6E0] bg-ivory/60 p-4">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-graphite">
+                  Core Strengths
+                </h3>
+                <p className="text-sm leading-6 text-midnight">{coreStrengths}</p>
+              </div>
+            </div>
+          </section>
         </div>
 
-        {/* Right: Quick Apply Form */}
-        <div id="apply" className="lg:col-span-5">
-          <Card className="sticky top-24 space-y-5">
-            <div className="space-y-1">
-              <Badge variant="cyan">Sample Application Form</Badge>
-              <h2 className="text-xl font-bold text-navy-900">
-                Apply for this Role
+        <aside id="apply" className="lg:col-span-4">
+          <section className="space-y-5 rounded-2xl border border-[#EAE6E0] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-6">
+            <div className="space-y-1.5">
+              <h2 className="text-xl font-semibold tracking-tight text-midnight">
+                Apply for this Position
               </h2>
-              <p className="text-xs text-slate-500">
-                Upload your resume locally to preview the application flow (no backend upload yet).
+              <p className="text-sm leading-6 text-graphite">
+                Upload your resume to instantly auto-fill your details
               </p>
             </div>
 
-            {submitted ? (
-              <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-navy-900">
-                    Demo Application Prepared!
-                  </h3>
-                  <p className="text-xs text-slate-600">
-                    Thank you, <strong>{fullName}</strong>. Your resume (
-                    <strong>{resumeFile?.name}</strong>) was validated locally for{' '}
-                    <strong>{job.title}</strong>.
-                  </p>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Upload resume. PDF or DOCX, maximum 5 MB."
+                  onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 ${
+                    isDragging
+                      ? 'border-coral bg-[#FDEAE6]/60'
+                      : resumeError
+                      ? 'border-red-300 bg-red-50/40'
+                      : 'border-[#D9D5CF] bg-ivory/50 hover:border-coral/70 hover:bg-[#FDEAE6]/30'
+                  }`}
+                >
+                  {isParsing ? (
+                    <LoaderCircle
+                      className="mb-3 h-7 w-7 animate-spin text-coral"
+                      aria-hidden="true"
+                    />
+                  ) : resumeFile ? (
+                    <FileText
+                      className="mb-3 h-7 w-7 text-coral"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <UploadCloud
+                      className="mb-3 h-7 w-7 text-coral"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {isParsing ? (
+                    <p className="text-sm font-semibold text-midnight">
+                      Parsing your resume…
+                    </p>
+                  ) : resumeFile ? (
+                    <>
+                      <p className="max-w-full truncate text-sm font-semibold text-midnight">
+                        {resumeFile.name}
+                      </p>
+                      <p className="mt-1 text-xs text-graphite">
+                        {formatFileSize(resumeFile.size)}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-midnight">
+                        Drag and drop your resume here, or browse files
+                      </p>
+                      <p className="mt-1 text-xs text-graphite">
+                        Supports PDF or DOCX (Max 5 MB)
+                      </p>
+                    </>
+                  )}
+
+                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Resume Autofill Supported
+                  </span>
                 </div>
-                <div className="flex flex-wrap justify-center gap-2 pt-1">
-                  <Link to="/register">
-                    <Button size="sm" variant="primary">
-                      Create Full Candidate Account
-                    </Button>
-                  </Link>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setResumeFile(null);
-                    }}
-                  >
-                    Reset Demo
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleQuickApply} className="space-y-4">
-                <Input
-                  label="Full Name"
-                  placeholder="Aarav Sharma"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-                <Input
-                  label="Email Address"
-                  type="email"
-                  placeholder="aarav@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-                <FileDropzone
-                  selectedFile={resumeFile}
-                  onFileSelect={setResumeFile}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="hidden"
+                  onChange={handleFileInputChange}
+                  aria-label="Choose a resume file"
                 />
 
-                {formError && (
-                  <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
-                    {formError}
+                {resumeFile && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveResume}
+                    disabled={isParsing}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-graphite transition-colors hover:text-midnight disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Remove resume
+                  </button>
+                )}
+                {resumeError && (
+                  <p role="alert" className="text-xs font-medium text-red-600">
+                    {resumeError}
                   </p>
                 )}
+              </div>
 
-                <Button type="submit" variant="primary" size="lg" className="w-full">
-                  Submit Sample Application
-                </Button>
-
-                <p className="text-center text-xs text-slate-500">
-                  Want to save your profile?{' '}
-                  <Link
-                    to="/register"
-                    className="font-semibold text-violet-600 hover:underline"
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                {APPLICATION_FIELDS.map((field) => (
+                  <div
+                    key={field.key}
+                    className={field.fullWidth ? 'col-span-2' : ''}
                   >
-                    Register as a Candidate
-                  </Link>
-                </p>
-              </form>
-            )}
-          </Card>
-        </div>
+                    <div className="mb-1.5 flex min-h-5 items-center justify-between gap-1">
+                      <label
+                        htmlFor={`application-${field.key}`}
+                        className="text-xs font-medium text-midnight"
+                      >
+                        {field.label}
+                        {field.required && (
+                          <span className="ml-0.5 text-coral" aria-label="required">
+                            *
+                          </span>
+                        )}
+                      </label>
+                      {autoFilled[field.key] && (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                          Auto-filled
+                        </span>
+                      )}
+                    </div>
+                    <Input
+                      id={`application-${field.key}`}
+                      type={field.type}
+                      placeholder={field.placeholder}
+                      autoComplete={field.autoComplete}
+                      value={form[field.key]}
+                      onChange={(event) =>
+                        handleFieldChange(field.key, event.target.value)
+                      }
+                      required={field.required}
+                      disabled={isParsing || submitted}
+                      className="rounded-lg px-3 py-2 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <label
+                htmlFor="application-privacy"
+                className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-midnight"
+              >
+                <input
+                  id="application-privacy"
+                  type="checkbox"
+                  checked={form.privacyAccepted}
+                  onChange={(event) => {
+                    setForm((previous) => ({
+                      ...previous,
+                      privacyAccepted: event.target.checked,
+                    }));
+                    setSubmitted(false);
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-coral"
+                  required
+                  disabled={submitted}
+                />
+                <span>
+                  I have read the Yogyata Privacy Statement and acknowledge the terms
+                  and conditions. <span className="font-semibold text-coral">*</span>
+                </span>
+              </label>
+
+              {submitted && (
+                <div
+                  role="status"
+                  className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-900"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-semibold">Application submitted</p>
+                    <p className="mt-0.5 text-xs leading-5 text-emerald-800">
+                      Thank you, {form.firstName}. Your application for {job.title} has
+                      been submitted.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={!canSubmit || submitted}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-coral px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-coral)] transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+              >
+                Submit Application
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+        </aside>
       </div>
     </div>
   );
